@@ -66,6 +66,14 @@ To upload a folder, drag and drop the folder from your local desktop to your OnD
 
 If you're off-campus, you'll be accessing OnDemand via Citrix browser. To upload a folder, drag and drop the folder from your Windows File Explorer (Citrix app) to your OnDemand Files app (Citrix browser window). Again, as you drag the folder to the window, your cursor should show a copy indicator.
 
+## Workspace Dashboard
+
+The **Workspace Dashboard** is the easy way to manage your [scratch workspaces](../../storage/workspaces.md) in `/scratch/g`, with no command line needed. From the **Dashboard** menu, select **Workspaces > Workspace Dashboard**, or click its tile on the front page.
+
+[Open the Workspace Dashboard](https://ondemand.rcc.mcw.edu/pun/sys/workspace-dashboard){ .md-button .md-button--primary target="_blank" rel="noopener" }
+
+Each workspace is shown as a card with its path, expiry date, and days left. You can create, extend, share, release, and restore workspaces, choose whether you get expiry reminder emails, see who each workspace is shared with, and find workspaces others shared with you. As you fill in a form, the dashboard shows the matching `ws_*` command, so you can learn the command line as you go. See [Workspace Dashboard in Open OnDemand](../../storage/workspaces.md#workspace-dashboard-in-open-ondemand).
+
 ## Open Job Composer
 
 Jobs can be created, submitted, and monitored via the Open Job Composer tool. This is an alternative to creating and submitting job scripts in the command line.
