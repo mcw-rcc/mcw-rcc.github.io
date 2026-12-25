@@ -63,14 +63,15 @@ sacct -j jobId # jobId is the job number
 
 The HPC cluster requires a specific job workflow:
 
-1. Copy job input/supporting files from your RGS directory within `/group/PI_NetID/...` to your scratch directory `/scratch/g/PI_NetID`
-2. Submit a job from your `/scratch/...` directory that utilizes the staged job input/supporting files. **You must make sure the job I/O runs in your scratch directory.** The easiest way is to run the sbatch command in your `/scratch/...` directory.
-3. When job finishes, copy results from `/scratch/...` back to `/group/PI_NetID/`....
-4. If there are further computations, continues utilizing the job input/supporting files
-5. When jobs are finished and staged job input/supporting files are no longer needed, delete the job input/supporting files from `/scratch/...`
+1. Create a [workspace](../../storage/workspaces.md) in your lab's scratch space with `ws_allocate`, for example `ws_allocate myproject`. Choose a lifetime long enough for your jobs (up to {{ ws_max_days }} days).
+2. Copy job input/supporting files from your RGS directory within `/group/PI_NetID/...` into the workspace.
+3. Submit the job. **You must make sure the job I/O runs in your workspace.** The easiest way is to go to the workspace at the start of your job script, as shown in [Using Workspaces in Jobs](../../storage/workspaces.md#using-workspaces-in-jobs), then submit it from the login node with `sbatch job.slurm`.
+4. When the job finishes, copy results from the workspace back to `/group/PI_NetID/...`.
+5. If there are further computations, keep using the files in the same workspace.
+6. When you are done, release the workspace with `ws_release myproject`. If you forget, it expires on its own.
 
 !!! warning
-    Your jobs will fail if you do not follow this procedure. Please note that files in `/scratch/...` that are older than 180 days will be deleted.
+    Your jobs will fail if you do not follow this procedure. `/group` is not available on compute nodes, and you cannot save files directly in `/scratch/g/PI_NetID`, only in a workspace. Workspaces expire, so copy results you want to keep to `/group`. See [Job Time Limits and Workspace Expiration](#job-time-limits-and-workspace-expiration).
 
 ## SLURM Concepts
 
@@ -266,7 +267,10 @@ A time request is **required** and tells SLURM how long your job will run. The `
 ```
 
 !!! tip "Does your job require more than the maximum 7 day time limit?"
-    Email the jobid number and time extension request to {{ support_email }}
+    Email the jobid number and time extension request to {{ support_email }}. Make sure your workspace will outlast the longer job. See [Job Time Limits and Workspace Expiration](#job-time-limits-and-workspace-expiration).
+
+!!! note "Your job must finish before its workspace expires"
+    When your job uses a workspace, the workspace must last longer than the job. The scheduler does not check this. See [Job Time Limits and Workspace Expiration](#job-time-limits-and-workspace-expiration).
 
 #### Account
 
@@ -448,7 +452,7 @@ If you submit a job before a maintenance window and the job is sitting in the qu
 
 Each job has a [walltime request](#time). The walltime request sets the amount of time that your job will be allowed to run on the cluster. On the HPC cluster, the maximum allowed walltime is 7 days.
 
-If you submit your job with X hours walltime request, and the maintenance window starts in less than X hours, the job will be held until after the maintenance window closes. The reason is that the scheduler cannot guarantee your job will finish before maintenance begins.
+If you submit your job with X hours walltime request, and the maintenance window starts in less than X hours, the job will be held until after the maintenance window closes. The reason is that the scheduler cannot guarantee your job will finish before maintenance begins. For some maintenance, queued jobs are cancelled instead. The announcement says so. See [Maintenance](../../maintenance.md#job-scheduling-around-maintenance).
 
 To make the job run, resubmit your job with a walltime request that ensures the job will finish before the maintenance window. We can use a simple formula to find that walltime.
 
@@ -458,5 +462,14 @@ To simplify the process, use the `maxwalltime` command, which provides the maxim
 
 !!! info
     Please note, RCC maintenance occurs every three months between 8AM-5PM. Please see the [maintenance schedule](../../maintenance.md#2027-schedule) for specific dates and times.
+
+## Job Time Limits and Workspace Expiration
+
+Workspaces expire, and an expired workspace is removed even if a job is still using it. The scheduler does not check this for you, so **make sure your workspace lasts longer than your job**, including the time the job waits in the queue.
+
+- Before a long job, or a series of jobs, run `ws_list` and check `remaining time`. A workspace that expires in a few days cannot hold a 7-day job.
+- If the time is short, [extend the workspace](../../storage/workspaces.md#extend-a-workspace), ask for less time with `--time`, or use a new workspace.
+- Reminder emails start 7 days before a workspace expires.
+- If a workspace expired while a job was running, you can [restore it](../../storage/workspaces.md#restore-a-workspace) within 14 days, then run the job again.
 
 --8<-- "includes/abbreviations.md"
